@@ -14,6 +14,8 @@ use Rasuvaeff\Yii3Telemetry\Tracer;
 use Rasuvaeff\Yii3Telemetry\TracerProviderInterface;
 use Rasuvaeff\Yii3TelemetryOtel\OtelMiddleware;
 use Rasuvaeff\Yii3TelemetryOtel\OtelTracerProvider;
+use Yiisoft\Di\Container;
+use Yiisoft\Di\ContainerConfig;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -45,17 +47,11 @@ $sdkProvider = $definitions[OtelSdkTracerProviderInterface::class]($exporter);
 $backendProvider = $definitions[TracerProviderInterface::class]($sdkProvider);
 $tracer = new Tracer($backendProvider);
 
-/** @var array{__construct(): array<string, mixed>} $middlewareDefinition */
-$middlewareDefinition = $webDefinitions[OtelMiddleware::class];
-$middleware = new OtelMiddleware(
-    $tracer,
-    excludedPaths: $middlewareDefinition['__construct()']['excludedPaths'],
-    captureQuery: $middlewareDefinition['__construct()']['captureQuery'],
-    captureRequestParams: $middlewareDefinition['__construct()']['captureRequestParams'],
-    maxQueryBytes: $middlewareDefinition['__construct()']['maxQueryBytes'],
-    maxRequestParams: $middlewareDefinition['__construct()']['maxRequestParams'],
-    requestParamAllowlist: $middlewareDefinition['__construct()']['requestParamAllowlist'],
-);
+// The middleware definition is a factory closure; with the per-request
+// shutdown flush off (see params above) it never touches the container.
+/** @var \Closure(\Psr\Container\ContainerInterface, \Rasuvaeff\Yii3Telemetry\TracerInterface): OtelMiddleware $middlewareFactory */
+$middlewareFactory = $webDefinitions[OtelMiddleware::class];
+$middleware = $middlewareFactory(new Container(ContainerConfig::create()), $tracer);
 
 $handler = new readonly class implements RequestHandlerInterface {
     #[\Override]

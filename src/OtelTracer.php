@@ -93,12 +93,18 @@ final readonly class OtelTracer implements TracerInterface
         return new OtelSpan($builder->startSpan());
     }
 
+    /**
+     * @psalm-capabilities read-props|read-globals
+     */
     #[\Override]
     public function currentSpan(): SpanInterface
     {
         return new OtelSpan(Span::getCurrent());
     }
 
+    /**
+     * @psalm-capabilities read-props|read-globals
+     */
     #[\Override]
     public function getContext(): TraceContext
     {

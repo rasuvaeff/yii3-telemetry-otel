@@ -73,12 +73,18 @@ final readonly class OtelSpan implements SpanInterface
         return $this->span->isRecording();
     }
 
+    /**
+     * @psalm-capabilities read-props
+     */
     #[\Override]
     public function getTraceContext(): TraceContext
     {
         return $this->mapContext($this->span->getContext());
     }
 
+    /**
+     * @psalm-capabilities read-props
+     */
     private function mapContext(SpanContextInterface $context): TraceContext
     {
         if (!$context->isValid()) {

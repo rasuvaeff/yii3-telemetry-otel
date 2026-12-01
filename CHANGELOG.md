@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Psalm 7.24 reported `ImmutableDependency` on `OtelSpan::getTraceContext()` and `OtelTracer::currentSpan()`/`getContext()`: they did not declare the capabilities that yii3-telemetry 1.3.1 declares on its interfaces. They now carry `@psalm-capabilities`, and `stubs/opentelemetry.php` declares the capabilities of the open-telemetry/api getters they call. No runtime change.
+
 ## 1.3.1 — 2026-11-01
 
 - **Fixed.** With `captureRequestParams` on, a request with numeric parameter keys (`?0=a`, a form body or a JSON list body such as `["x","y"]`) no longer throws a `TypeError` from `OtelMiddleware::process()`: the keys are recorded as `http.request.param.0`, `http.request.param.1`, and a string `requestParamAllowlist` entry such as `'0'` matches them. Fixes #37.

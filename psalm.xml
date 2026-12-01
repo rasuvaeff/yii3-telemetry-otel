@@ -4,6 +4,9 @@
     findUnusedCode="false"
     resolveFromConfigFile="true"
 >
+    <stubs>
+        <file name="stubs/opentelemetry.php"/>
+    </stubs>
     <projectFiles>
         <directory name="src"/>
         <ignoreFiles>

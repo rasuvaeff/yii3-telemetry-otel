@@ -91,6 +91,13 @@ docker run --rm -v "$REPO":/repo -w /repo/yii3-telemetry-otel composer:2 \
 
 ## Invariants & gotchas
 
+- **Read-only getters carry `@psalm-capabilities`.** yii3-telemetry declares
+  narrow capabilities on `SpanInterface::getTraceContext()` and
+  `TracerInterface::currentSpan()`/`getContext()` (callable from PSR-3's
+  restricted `log()`). The OTel getters they call are unannotated upstream, so
+  `stubs/opentelemetry.php` declares them; a new OTel call inside these methods
+  needs a stub entry, not a weaker annotation. A stub replaces the whole type:
+  keep its `extends`/`implements` in sync with the vendor.
 - **Adapters are tested through an `InMemoryExporter`** asserting exported span
   fields (name, kind, status, attributes, exception event) — not with mocks. A
   mock cannot kill "delegating call removed" mutants. Adapter tests use
